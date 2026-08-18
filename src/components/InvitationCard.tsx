@@ -20,7 +20,9 @@ interface InvitationCardProps {
   isEnvelopeOpened: boolean;
 }
 
-export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps) {
+export default function InvitationCard({
+  isEnvelopeOpened,
+}: InvitationCardProps) {
   const [currentPage, setCurrentPage] = useState(0);
   const [direction, setDirection] = useState(0);
   const [wishes, setWishes] = useState<GuestWish[]>([]);
@@ -48,19 +50,27 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
   useEffect(() => {
     const savedWishes = localStorage.getItem("wedding_wishes_v3");
     if (savedWishes) {
-      setWishes(JSON.parse(savedWishes));
+      const parsed: GuestWish[] = JSON.parse(savedWishes).map(
+        (wish: GuestWish) =>
+          wish.name === "Ali Hameed"
+            ? { ...wish, name: "Yasir Ghaffar" }
+            : wish,
+      );
+      setWishes(parsed);
+      localStorage.setItem("wedding_wishes_v3", JSON.stringify(parsed));
     } else {
       const defaultWishes: GuestWish[] = [
         {
           id: "1",
-          name: "Ali Hameed",
+          name: "Yasir Ghaffar",
           message: `Congratulations ${coupleNames}! Wishing you a lifetime of love, joy, and companionship.`,
           timestamp: Date.now() - 36000000,
         },
         {
           id: "2",
-          name: "Sobia Hameed",
-          message: "A perfect couple! May Allah bless your new journey with abundance of happiness. Mubarak!",
+          name: "Ajmal Jabbar",
+          message:
+            "A perfect couple! May Allah bless your new journey with abundance of happiness. Mubarak!",
           timestamp: Date.now() - 72000000,
         },
       ];
@@ -104,9 +114,15 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
     localStorage.setItem("wedding_rsvp", JSON.stringify(rsvpForm));
     setRsvpSubmitted(true);
 
-    const attendanceText = rsvpForm.attending ? "Joyfully Accepts 🌸" : "Regretfully Declines 🥀";
-    const guestText = rsvpForm.attending ? `*Number of Guests:* ${rsvpForm.guestsCount}` : "";
-    const messageText = rsvpForm.wishes ? `*Message:* "${rsvpForm.wishes}"` : "";
+    const attendanceText = rsvpForm.attending
+      ? "Joyfully Accepts 🌸"
+      : "Regretfully Declines 🥀";
+    const guestText = rsvpForm.attending
+      ? `*Number of Guests:* ${rsvpForm.guestsCount}`
+      : "";
+    const messageText = rsvpForm.wishes
+      ? `*Message:* "${rsvpForm.wishes}"`
+      : "";
 
     const whatsappText = encodeURIComponent(
       `✨ *WEDDING RSVP CONFIRMATION* ✨\n\n` +
@@ -115,7 +131,7 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
         `*Status:* ${attendanceText}\n` +
         `${guestText}\n` +
         `${messageText}\n\n` +
-        `Sending love and prayers for the lovely couple! ❤️`
+        `Sending love and prayers for the lovely couple! ❤️`,
     );
 
     const whatsappUrl = `https://api.whatsapp.com/send?phone=${WEDDING.hostWhatsApp}&text=${whatsappText}`;
@@ -145,7 +161,7 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
         `Assalam-o-Alaikum! I have left a blessing for ${coupleNames}'s wedding.\n\n` +
         `*From:* ${newWish.name}\n` +
         `*Message:* "${newWish.message}"\n\n` +
-        `Sending prayers and love for the lovely couple! ❤️`
+        `Sending prayers and love for the lovely couple! ❤️`,
     );
     const whatsappUrl = `https://api.whatsapp.com/send?phone=${WEDDING.hostWhatsApp}&text=${whatsappText}`;
 
@@ -165,7 +181,7 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
   const getGoogleCalendarLink = () => {
     const text = `${coupleNames} Wedding`;
     const details = `You are cordially invited to the wedding reception of ${coupleNames} at ${WEDDING.venueFull}.`;
-    const location = `${WEDDING.venue}, Latifabad No. 12, Latifabad, Hyderabad, Pakistan`;
+    const location = WEDDING.venueFull;
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(text)}&dates=${WEDDING.calendarDates}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(location)}`;
   };
 
@@ -180,7 +196,7 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
       opacity: 1,
       scale: 1,
       transition: {
-        x: { type: "spring", stiffness: 300, damping: 30 },
+        x: { type: "spring" as const, stiffness: 300, damping: 30 },
         opacity: { duration: 0.5 },
         scale: { duration: 0.5 },
       },
@@ -190,16 +206,32 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
       opacity: 0,
       scale: 0.95,
       transition: {
-        x: { type: "spring", stiffness: 300, damping: 30 },
+        x: { type: "spring" as const, stiffness: 300, damping: 30 },
         opacity: { duration: 0.3 },
       },
     }),
   };
 
-  const pageNames = ["Board", "Invitation", "Timeline", "Location", "Photos", "Guestbook", "RSVP"];
+  const pageNames = [
+    "Board",
+    "Invitation",
+    "Timeline",
+    "Location",
+    "Photos",
+    "Guestbook",
+    "RSVP",
+  ];
 
-  const ClassicCard = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
-    <div className={`relative w-full max-w-[320px] bg-ivory paper-grain rounded-[22px] shadow-xl p-5 ornate-frame flex flex-col justify-between aspect-[3/4.6] ${className}`}>
+  const ClassicCard = ({
+    children,
+    className = "",
+  }: {
+    children: React.ReactNode;
+    className?: string;
+  }) => (
+    <div
+      className={`relative w-full max-w-[320px] bg-ivory paper-grain rounded-[22px] shadow-xl p-5 ornate-frame flex flex-col justify-between aspect-[3/4.6] ${className}`}
+    >
       <CornerFlourish className="absolute top-3 left-3 w-10 h-10 text-gold/50 pointer-events-none" />
       <CornerFlourish className="absolute top-3 right-3 w-10 h-10 text-gold/50 scale-x-[-1] pointer-events-none" />
       <CornerFlourish className="absolute bottom-3 left-3 w-10 h-10 text-gold/50 scale-y-[-1] pointer-events-none" />
@@ -285,7 +317,9 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                     <h2 className="font-script text-[34px] leading-none text-burgundy mt-3 mb-1">
                       {WEDDING.groomsName}
                     </h2>
-                    <p className="font-serif text-sm italic text-gold-dark">&</p>
+                    <p className="font-serif text-sm italic text-gold-dark">
+                      &
+                    </p>
                     <h2 className="font-script text-[34px] leading-none text-burgundy mt-1 mb-2">
                       {WEDDING.bridesName}
                     </h2>
@@ -316,11 +350,13 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                     <div className="relative w-8 h-8 flex items-center justify-center">
                       <Calendar className="w-6 h-6 text-gold-light" />
                       <span className="absolute -bottom-1 -right-1 text-[9px] bg-gold text-burgundy-deep rounded-full w-4 h-4 flex items-center justify-center font-bold">
-                        17
+                        {WEDDING.dateDay}
                       </span>
                     </div>
                     <div>
-                      <h3 className="font-script text-2xl text-ivory leading-none">Details</h3>
+                      <h3 className="font-script text-2xl text-ivory leading-none">
+                        Details
+                      </h3>
                       <span className="font-display text-[8px] tracking-[0.2em] uppercase text-gold-light/80 block mt-1">
                         Timeline
                       </span>
@@ -338,8 +374,12 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                       <Send className="w-4 h-4 text-burgundy" />
                     </div>
                     <div>
-                      <h3 className="font-serif italic text-base font-semibold text-burgundy leading-tight">Kindly</h3>
-                      <span className="font-script text-2xl text-burgundy leading-none block -mt-1">RSVP</span>
+                      <h3 className="font-serif italic text-base font-semibold text-burgundy leading-tight">
+                        Kindly
+                      </h3>
+                      <span className="font-script text-2xl text-burgundy leading-none block -mt-1">
+                        RSVP
+                      </span>
                     </div>
                   </motion.div>
 
@@ -404,7 +444,8 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
 
                   <div className="text-center my-1 z-10">
                     <p className="font-serif text-[10px] text-burgundy/70 tracking-wide leading-relaxed px-2">
-                      Together with our families, we cordially invite you to the wedding ceremony of
+                      Together with our families, we cordially invite you to the
+                      wedding ceremony of
                     </p>
                   </div>
 
@@ -412,7 +453,9 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                     <h2 className="font-script text-[40px] leading-[0.95] text-burgundy tracking-wide">
                       {WEDDING.groomsName}
                     </h2>
-                    <p className="font-serif text-lg italic text-gold-dark my-1">&</p>
+                    <p className="font-serif text-lg italic text-gold-dark my-1">
+                      &
+                    </p>
                     <h2 className="font-script text-[40px] leading-[0.95] text-burgundy tracking-wide">
                       {WEDDING.bridesName}
                     </h2>
@@ -423,8 +466,12 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                     <p className="font-display text-[10px] tracking-[0.2em] uppercase text-burgundy font-medium mb-1">
                       {WEDDING.dateLong}
                     </p>
-                    <p className="font-serif italic text-xs text-burgundy/80">Reception of Barat</p>
-                    <p className="font-serif text-[10px] text-burgundy/70 mt-1">At {WEDDING.time}</p>
+                    <p className="font-serif italic text-xs text-burgundy/80">
+                      {WEDDING.mainEvent}
+                    </p>
+                    <p className="font-serif text-[10px] text-burgundy/70 mt-1">
+                      At {WEDDING.time}
+                    </p>
                   </div>
 
                   <div className="text-center pb-3 z-10">
@@ -433,6 +480,9 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                     </p>
                     <p className="font-serif text-[11px] font-medium text-burgundy leading-tight max-w-[220px] mx-auto">
                       {WEDDING.venueFull}
+                    </p>
+                    <p className="font-serif italic text-[10px] text-burgundy/65 mt-1.5">
+                      Hosted by {WEDDING.host}
                     </p>
                   </div>
                 </ClassicCard>
@@ -457,30 +507,45 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                     <span className="font-display tracking-[0.22em] text-[9px] uppercase text-gold-dark">
                       Program Timeline
                     </span>
-                    <h2 className="font-script text-3xl text-burgundy mt-1">Wedding Events</h2>
+                    <h2 className="font-script text-3xl text-burgundy mt-1">
+                      Wedding Events
+                    </h2>
                     <DiamondDivider className="text-gold mt-2" />
                   </div>
 
                   <div className="flex-1 flex flex-col justify-center gap-4 py-3 px-1.5 z-10">
-                    {[
-                      { icon: Calendar, title: "Reception of Barat", time: WEDDING.timePkt, note: "Welcoming the Groom's family and guests." },
-                      { icon: Sparkles, title: "Dinner", time: "9:00 PM PKT", note: "A traditional feast served in honor of our guests." },
-                      { icon: Heart, title: "Rukhsati", time: "10:00 PM PKT", note: "Prayers and blessings as the bride begins her new journey." },
-                    ].map((item, idx) => (
-                      <div key={item.title} className="flex items-start gap-3.5 relative">
-                        {idx < 2 && <div className="absolute top-6 left-3.5 bottom-[-20px] w-px bg-gold/30" />}
-                        <div className="w-7 h-7 rounded-full bg-burgundy/8 border border-gold/35 flex items-center justify-center shrink-0 mt-0.5">
-                          <item.icon className="w-3.5 h-3.5 text-burgundy" />
+                    {WEDDING.events.map((item, idx) => {
+                      const Icon =
+                        item.icon === "sparkles"
+                          ? Sparkles
+                          : item.icon === "heart"
+                            ? Heart
+                            : Calendar;
+                      return (
+                        <div
+                          key={item.id}
+                          className="flex items-start gap-3.5 relative"
+                        >
+                          {idx < WEDDING.events.length - 1 && (
+                            <div className="absolute top-6 left-3.5 bottom-[-20px] w-px bg-gold/30" />
+                          )}
+                          <div className="w-7 h-7 rounded-full bg-burgundy/8 border border-gold/35 flex items-center justify-center shrink-0 mt-0.5">
+                            <Icon className="w-3.5 h-3.5 text-burgundy" />
+                          </div>
+                          <div>
+                            <h4 className="font-serif font-semibold text-sm text-burgundy leading-tight">
+                              {item.title}
+                            </h4>
+                            <span className="font-sans text-[9px] font-semibold text-gold-dark bg-gold/15 rounded-full px-2 py-0.5 inline-block mt-1">
+                              {item.day} • {item.dateNumeric} • {item.time}
+                            </span>
+                            <p className="font-serif text-[10px] text-ink/55 mt-1 leading-relaxed">
+                              {item.note}
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <h4 className="font-serif font-semibold text-sm text-burgundy leading-tight">{item.title}</h4>
-                          <span className="font-sans text-[9px] font-semibold text-gold-dark bg-gold/15 rounded-full px-2 py-0.5 inline-block mt-1">
-                            {item.time}
-                          </span>
-                          <p className="font-serif text-[10px] text-ink/55 mt-1 leading-relaxed">{item.note}</p>
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
 
                   <div className="text-center pt-2 z-10">
@@ -517,19 +582,75 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                     <span className="font-display tracking-[0.22em] text-[9px] uppercase text-gold-dark">
                       Wedding Venue
                     </span>
-                    <h2 className="font-script text-3xl text-burgundy mt-1">Location Map</h2>
+                    <h2 className="font-script text-3xl text-burgundy mt-1">
+                      Location Map
+                    </h2>
                     <DiamondDivider className="text-gold mt-2" />
                   </div>
 
                   <div className="flex-1 relative my-3 rounded-xl border border-gold/30 overflow-hidden bg-cream shadow-inner flex flex-col justify-between z-10">
-                    <svg viewBox="0 0 200 150" className="absolute inset-0 w-full h-full opacity-45 pointer-events-none">
-                      <path d="M0 40 H200 M60 0 V150 M140 0 V150" stroke="#FFF" strokeWidth="6" />
-                      <path d="M0 40 H200 M60 0 V150 M140 0 V150" stroke="#C4A35A" strokeWidth="1" strokeDasharray="3,3" />
-                      <path d="M0 130 Q 80 120, 120 140 T 200 110" stroke="#C47A86" strokeWidth="10" fill="none" opacity="0.35" />
-                      <rect x="15" y="60" width="30" height="20" rx="3" fill="#FBF7F0" stroke="#C4A35A" strokeWidth="1" />
-                      <text x="30" y="72" fontSize="6" fontFamily="serif" textAnchor="middle" fill="#6B2C3E">Auto Bhan</text>
-                      <rect x="150" y="70" width="35" height="25" rx="3" fill="#FBF7F0" stroke="#C4A35A" strokeWidth="1" />
-                      <text x="167" y="85" fontSize="5" fontFamily="serif" textAnchor="middle" fill="#6B2C3E">Unit 12 Market</text>
+                    <svg
+                      viewBox="0 0 200 150"
+                      className="absolute inset-0 w-full h-full opacity-45 pointer-events-none"
+                    >
+                      <path
+                        d="M0 40 H200 M60 0 V150 M140 0 V150"
+                        stroke="#FFF"
+                        strokeWidth="6"
+                      />
+                      <path
+                        d="M0 40 H200 M60 0 V150 M140 0 V150"
+                        stroke="#C4A35A"
+                        strokeWidth="1"
+                        strokeDasharray="3,3"
+                      />
+                      <path
+                        d="M0 130 Q 80 120, 120 140 T 200 110"
+                        stroke="#C47A86"
+                        strokeWidth="10"
+                        fill="none"
+                        opacity="0.35"
+                      />
+                      <rect
+                        x="15"
+                        y="60"
+                        width="30"
+                        height="20"
+                        rx="3"
+                        fill="#FBF7F0"
+                        stroke="#C4A35A"
+                        strokeWidth="1"
+                      />
+                      <text
+                        x="30"
+                        y="72"
+                        fontSize="6"
+                        fontFamily="serif"
+                        textAnchor="middle"
+                        fill="#6B2C3E"
+                      >
+                        436/6-R
+                      </text>
+                      <rect
+                        x="150"
+                        y="70"
+                        width="35"
+                        height="25"
+                        rx="3"
+                        fill="#FBF7F0"
+                        stroke="#C4A35A"
+                        strokeWidth="1"
+                      />
+                      <text
+                        x="167"
+                        y="85"
+                        fontSize="5"
+                        fontFamily="serif"
+                        textAnchor="middle"
+                        fill="#6B2C3E"
+                      >
+                        129 Morr
+                      </text>
                     </svg>
 
                     <div className="absolute top-[45%] left-[30%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
@@ -547,15 +668,17 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                     <div className="absolute bottom-2 left-2 right-2 bg-ivory/90 backdrop-blur-sm p-2 rounded-lg border border-gold/20 shadow-sm z-10 flex items-center gap-2">
                       <MapPin className="w-4 h-4 text-burgundy shrink-0" />
                       <p className="font-serif text-[8px] text-burgundy/80 leading-tight">
-                        {WEDDING.venueArea}. Near Autobhan Road.
+                        {WEDDING.venueArea}
                       </p>
                     </div>
                   </div>
 
                   <div className="text-center z-10">
-                    <h4 className="font-serif font-bold text-xs text-burgundy">{WEDDING.venue}</h4>
+                    <h4 className="font-serif font-bold text-xs text-burgundy">
+                      {WEDDING.venue}
+                    </h4>
                     <p className="font-serif text-[10px] text-ink/50 mt-1 max-w-[240px] mx-auto leading-relaxed">
-                      Conveniently located in Latifabad No. 12, accessible with spacious parking for all guests.
+                      Hosted by {WEDDING.host}. Chak No. 436/6-R, 129 Morr.
                     </p>
                   </div>
 
@@ -593,7 +716,9 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                     <span className="font-display tracking-[0.22em] text-[9px] uppercase text-gold-dark">
                       Celebration of Love
                     </span>
-                    <h2 className="font-script text-3xl text-burgundy mt-1">Our Happiness</h2>
+                    <h2 className="font-script text-3xl text-burgundy mt-1">
+                      Our Happiness
+                    </h2>
                     <DiamondDivider className="text-gold mt-2" />
                   </div>
 
@@ -608,7 +733,9 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                       <div className="absolute inset-0 bg-gradient-to-t from-burgundy-deep/40 via-transparent to-transparent pointer-events-none" />
                     </div>
                     <div className="text-center pt-2.5 pb-0.5">
-                      <p className="font-script text-2xl text-burgundy leading-none">{coupleFirstNames}</p>
+                      <p className="font-script text-2xl text-burgundy leading-none">
+                        {coupleFirstNames}
+                      </p>
                       <p className="font-display text-[8px] tracking-[0.18em] uppercase text-gold-dark mt-1">
                         Bound in Eternal Love • {WEDDING.dateNumeric}
                       </p>
@@ -617,7 +744,10 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
 
                   <div className="text-center bg-cream/80 rounded-lg p-2.5 border border-gold/15 z-10">
                     <p className="font-serif italic text-[10px] text-burgundy/80 leading-relaxed">
-                      "And among His Signs is this, that He created for you mates from among yourselves, that ye may dwell in tranquillity with them, and He has put love and mercy between your hearts..."
+                      "And among His Signs is this, that He created for you
+                      mates from among yourselves, that ye may dwell in
+                      tranquillity with them, and He has put love and mercy
+                      between your hearts..."
                     </p>
                     <span className="font-display text-[8px] text-gold-dark uppercase tracking-[0.16em] block mt-1.5">
                       — Surah Ar-Rum 30:21
@@ -645,7 +775,9 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                     <span className="font-display tracking-[0.22em] text-[9px] uppercase text-gold-dark">
                       Blessings Board
                     </span>
-                    <h2 className="font-script text-3xl text-burgundy mt-1">Guest Wishes</h2>
+                    <h2 className="font-script text-3xl text-burgundy mt-1">
+                      Guest Wishes
+                    </h2>
                     <DiamondDivider className="text-gold mt-2" />
                   </div>
 
@@ -656,7 +788,9 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                         className="bg-ivory rounded-xl p-3 border border-gold/20 shadow-sm relative overflow-hidden shrink-0"
                       >
                         <div className="absolute top-0 right-0 w-1.5 h-full bg-gold" />
-                        <h5 className="font-serif font-bold text-[11px] text-burgundy">{wish.name}</h5>
+                        <h5 className="font-serif font-bold text-[11px] text-burgundy">
+                          {wish.name}
+                        </h5>
                         <p className="font-serif italic text-[10.5px] text-ink/65 mt-1 leading-normal break-words">
                           "{wish.message}"
                         </p>
@@ -664,7 +798,10 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                     ))}
                   </div>
 
-                  <form onSubmit={handleWishSubmit} className="border-t border-gold/20 pt-2.5 z-10">
+                  <form
+                    onSubmit={handleWishSubmit}
+                    className="border-t border-gold/20 pt-2.5 z-10"
+                  >
                     <p className="font-serif text-[9px] text-burgundy/55 uppercase tracking-wider mb-2 text-center">
                       Leave a Blessing for {coupleFirstNames}
                     </p>
@@ -729,7 +866,9 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                     <span className="font-display tracking-[0.22em] text-[9px] uppercase text-gold-dark">
                       Kindly RSVP
                     </span>
-                    <h2 className="font-script text-3xl text-burgundy mt-1">Guest Attendance</h2>
+                    <h2 className="font-script text-3xl text-burgundy mt-1">
+                      Guest Attendance
+                    </h2>
                     <DiamondDivider className="text-gold mt-1.5" />
                   </div>
 
@@ -742,16 +881,23 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                       <div className="w-14 h-14 rounded-full bg-burgundy/10 flex items-center justify-center mb-1 border border-gold/30">
                         <CheckCircle className="w-8 h-8 text-burgundy animate-bounce" />
                       </div>
-                      <h4 className="font-serif font-bold text-base text-burgundy">RSVP Received!</h4>
+                      <h4 className="font-serif font-bold text-base text-burgundy">
+                        RSVP Received!
+                      </h4>
                       <p className="font-serif text-xs text-ink/60 leading-relaxed max-w-[220px]">
-                        Thank you so much! Your response has been saved. We are now redirecting you to WhatsApp to instantly inform the host family!
+                        Thank you so much! Your response has been saved. We are
+                        now redirecting you to WhatsApp to instantly inform the
+                        host family!
                       </p>
                       <span className="font-display text-[9px] text-gold-dark tracking-[0.18em] uppercase animate-pulse mt-2">
                         Opening WhatsApp...
                       </span>
                     </motion.div>
                   ) : (
-                    <form onSubmit={handleRsvpSubmit} className="flex-1 flex flex-col justify-between py-2 gap-2 z-10">
+                    <form
+                      onSubmit={handleRsvpSubmit}
+                      className="flex-1 flex flex-col justify-between py-2 gap-2 z-10"
+                    >
                       <div className="flex flex-col gap-2.5">
                         <div>
                           <label className="block font-display text-[9px] uppercase tracking-[0.18em] text-burgundy mb-1">
@@ -761,7 +907,9 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                             type="text"
                             placeholder="e.g., Sobia Hameed"
                             value={rsvpForm.name}
-                            onChange={(e) => setRsvpForm({ ...rsvpForm, name: e.target.value })}
+                            onChange={(e) =>
+                              setRsvpForm({ ...rsvpForm, name: e.target.value })
+                            }
                             className="w-full min-h-[38px] px-3 py-1.5 bg-white border border-gold/30 rounded-lg text-xs font-serif text-burgundy placeholder:text-ink/30 focus:outline-none focus:border-burgundy shadow-sm"
                             required
                           />
@@ -775,7 +923,9 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                             <button
                               id="rsvp-attending-btn"
                               type="button"
-                              onClick={() => setRsvpForm({ ...rsvpForm, attending: true })}
+                              onClick={() =>
+                                setRsvpForm({ ...rsvpForm, attending: true })
+                              }
                               className={`py-2 min-h-[38px] rounded-lg border text-xs font-serif transition-all flex items-center justify-center gap-1.5 ${
                                 rsvpForm.attending
                                   ? "bg-burgundy text-ivory border-burgundy font-semibold shadow-sm"
@@ -788,7 +938,9 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                             <button
                               id="rsvp-declining-btn"
                               type="button"
-                              onClick={() => setRsvpForm({ ...rsvpForm, attending: false })}
+                              onClick={() =>
+                                setRsvpForm({ ...rsvpForm, attending: false })
+                              }
                               className={`py-2 min-h-[38px] rounded-lg border text-xs font-serif transition-all flex items-center justify-center gap-1.5 ${
                                 !rsvpForm.attending
                                   ? "bg-stone-500 text-ivory border-stone-500 font-semibold shadow-sm"
@@ -811,7 +963,12 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                             </label>
                             <select
                               value={rsvpForm.guestsCount}
-                              onChange={(e) => setRsvpForm({ ...rsvpForm, guestsCount: Number(e.target.value) })}
+                              onChange={(e) =>
+                                setRsvpForm({
+                                  ...rsvpForm,
+                                  guestsCount: Number(e.target.value),
+                                })
+                              }
                               className="w-full min-h-[38px] px-3 py-1.5 bg-white border border-gold/30 rounded-lg text-xs font-serif text-burgundy focus:outline-none focus:border-burgundy shadow-sm"
                             >
                               {[1, 2, 3, 4, 5, 6].map((num) => (
@@ -831,7 +988,12 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
                             type="text"
                             placeholder="e.g., Looking forward to it!"
                             value={rsvpForm.wishes || ""}
-                            onChange={(e) => setRsvpForm({ ...rsvpForm, wishes: e.target.value })}
+                            onChange={(e) =>
+                              setRsvpForm({
+                                ...rsvpForm,
+                                wishes: e.target.value,
+                              })
+                            }
                             className="w-full min-h-[38px] px-3 py-1.5 bg-white border border-gold/30 rounded-lg text-xs font-serif text-burgundy placeholder:text-ink/30 focus:outline-none focus:border-burgundy shadow-sm"
                           />
                         </div>
@@ -872,7 +1034,9 @@ export default function InvitationCard({ isEnvelopeOpened }: InvitationCardProps
               key={idx}
               onClick={() => navigateToPage(idx)}
               className={`transition-all duration-300 rounded-full ${
-                currentPage === idx ? "w-6 h-1.5 bg-burgundy" : "w-1.5 h-1.5 bg-gold/40 hover:bg-gold/75"
+                currentPage === idx
+                  ? "w-6 h-1.5 bg-burgundy"
+                  : "w-1.5 h-1.5 bg-gold/40 hover:bg-gold/75"
               }`}
               title={pageNames[idx]}
             />
