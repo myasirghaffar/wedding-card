@@ -1,0 +1,6 @@
+{
+  "name": "Sadia & Mazhar Wedding Invitation",
+  "description": "A premium, mobile-first digital wedding invitation for Syeda Sadia and Mazhar Ali featuring an interactive envelope-opening experience and multi-page luxury wedding card sections.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
